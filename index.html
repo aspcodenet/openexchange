@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Converter</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+  .field { margin-bottom: 1rem; }
+  label { display: block; margin-bottom: .25rem; font-weight: 600; }
+  select, input { width: 100%; padding: .5rem; font-size: 1rem; box-sizing: border-box; }
+  #result { margin-top: 1rem; padding: 1rem; background: #f0f4ff; border-radius: 6px; font-size: 1.2rem; font-weight: 700; }
+</style>
+</head>
+<body>
+  <h1>Currency Converter</h1>
+
+  <div class="field">
+    <label for="from">From</label>
+    <select id="from">
+      <option value="SEK">SEK</option>
+      <option value="EUR">EUR</option>
+      <option value="USD" selected>USD</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="to">To</label>
+    <select id="to">
+      <option value="SEK" selected>SEK</option>
+      <option value="EUR">EUR</option>
+      <option value="USD">USD</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="amount">Amount</label>
+    <input type="number" id="amount" value="1" min="0" step="any">
+  </div>
+
+  <div id="result">Loading rates...</div>
+
+<script>
+const APP_ID = "<entyer>";
+let rates = null;
+
+const fromEl = document.getElementById("from");
+const toEl = document.getElementById("to");
+const amountEl = document.getElementById("amount");
+const resultEl = document.getElementById("result");
+
+async function fetchRates() {
+  try {
+    const res = await fetch(`https://openexchangerates.org/api/latest.json?app_id=${APP_ID}`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.description || "API error");
+    rates = data.rates;
+    calculate();
+  } catch (err) {
+    resultEl.textContent = "Error: " + err.message;
+  }
+}
+
+function calculate() {
+  if (!rates) return;
+  const amount = parseFloat(amountEl.value) || 0;
+  const from = fromEl.value;
+  const to = toEl.value;
+  const result = amount * (rates[to] / rates[from]);
+  resultEl.textContent = `${amount.toFixed(2)} ${from} = ${result.toFixed(2)} ${to}`;
+}
+
+fromEl.addEventListener("change", calculate);
+toEl.addEventListener("change", calculate);
+amountEl.addEventListener("input", calculate);
+
+fetchRates();
+</script>
+</body>
+</html>
